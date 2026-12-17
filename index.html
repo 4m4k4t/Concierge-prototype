@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessible Places Guide — v0 (Coastal Editorial Prototype)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* v0 Coastal Editorial Palette */
+      --copper: #9A6638;
+      --copper-dark: #7A4F2A;
+      --sand: #F3ECE8;
+      --blush: #EFE0DA;
+      --sea: #BFCBC9;
+      --mocha: #B8A491;
+      --ink: #2C2520;
+      --ink-muted: #5C5047;
+      --surface: #FFFDFB;
+      --border: #E2D5CC;
+      --shadow: 0 4px 18px rgba(44, 37, 32, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--sand);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 64px;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    /* Header */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 24px 22px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--copper);
+      margin-bottom: 6px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4vw, 2.85rem);
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      color: var(--ink-muted);
+      font-size: 0.96rem;
+      margin-top: 6px;
+      max-width: 640px;
+    }
+
+    .version-badge {
+      display: inline-block;
+      background-color: var(--blush);
+      color: var(--copper-dark);
+      border: 1px solid var(--mocha);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* Controls */
+    .controls-bar {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin: 24px auto;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1 1 260px;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background-color: #FAF6F3;
+    }
+
+    .search-input:focus {
+      outline: 2px solid var(--copper);
+      outline-offset: 1px;
+    }
+
+    .stats-pill {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background-color: var(--sea);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .filter-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background-color: var(--sand);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--copper);
+      background-color: var(--blush);
+    }
+
+    .chip.active {
+      background-color: var(--copper);
+      color: #FFFDFB;
+      border-color: var(--copper);
+    }
+
+    /* Grid & Cards */
+    .places-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      border-bottom: 1px solid var(--sand);
+      padding-bottom: 10px;
+    }
+
+    .card-category {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--copper);
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      line-height: 1.2;
+      margin-top: 2px;
+    }
+
+    .card-town {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .cost-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background-color: var(--sea);
+      color: var(--ink);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .card-meta {
+      font-size: 0.88rem;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .meta-row strong {
+      color: var(--copper-dark);
+    }
+
+    .tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      background-color: var(--blush);
+      color: var(--ink);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--sand);
+    }
+
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--sand);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: var(--blush);
+      border-color: var(--copper);
+    }
+
+    .btn.saved {
+      background-color: var(--copper);
+      color: #FFFDFB;
+      border-color: var(--copper);
+    }
+
+    .btn.visited {
+      background-color: #4E6662;
+      color: #FFFDFB;
+      border-color: #4E6662;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 48px 20px;
+      background-color: var(--surface);
+      border: 1px dashed var(--mocha);
+      border-radius: var(--radius);
+      color: var(--ink-muted);
+    }
+
+    @media print {
+      body { background: #fff; }
+      .controls-bar, .card-actions { display: none; }
+      .card { break-inside: avoid; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <div class="eyebrow">Monmouth County &amp; Surroundings, NJ</div>
+          <h1>Accessible Places Guide</h1>
+          <p class="subtitle">
+            Early v0 coastal editorial prototype for curating mobility-friendly waterfronts, gardens, dining, and year-round indoor outings.
+          </p>
+        </div>
+        <span class="version-badge">Prototype v0 &bull; Static Editorial</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls-bar" aria-label="Search and filter controls">
+      <div class="search-row">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search places, towns, or accessibility notes..." />
+        <div class="stats-pill" id="statsPill">20 places</div>
+      </div>
+
+      <div class="filter-group" id="categoryFilters">
+        <span class="filter-label">Category:</span>
+        <button class="chip active" data-cat="All">All</button>
+        <button class="chip" data-cat="Waterfront">Waterfront</button>
+        <button class="chip" data-cat="Parks & Gardens">Parks &amp; Gardens</button>
+        <button class="chip" data-cat="Dining">Dining</button>
+        <button class="chip" data-cat="History & Culture">History &amp; Culture</button>
+        <button class="chip" data-cat="Indoor & Winter">Indoor &amp; Winter</button>
+      </div>
+
+      <div class="filter-group" id="mobilityFilters">
+        <span class="filter-label">Mobility:</span>
+        <button class="chip" data-mob="paved">Paved / Smooth</button>
+        <button class="chip" data-mob="parking">Close Parking</button>
+        <button class="chip" data-mob="stepfree">Step-Free</button>
+        <button class="chip" data-mob="benches">Frequent Benches</button>
+        <button class="chip" data-mob="indoor">Indoor / Weather-Proof</button>
+        <button class="chip" data-mob="free">Free Admission</button>
+      </div>
+    </section>
+
+    <section class="places-grid" id="placesGrid" aria-live="polite"></section>
+  </main>
+
+  <script>
+    const PLACES = [
+      {
+        id: 'spring-lake-boardwalk',
+        name: 'Spring Lake Boardwalk',
+        town: 'Spring Lake, NJ',
+        category: 'Waterfront',
+        cost: 'Free',
+        surface: '2-mile flat, wide wooden boardwalk',
+        parking: 'Street & lot parking along Ocean Ave',
+        hours: 'Open daily year-round',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'seven-presidents',
+        name: 'Seven Presidents Oceanfront Park',
+        town: 'Long Branch, NJ',
+        category: 'Waterfront',
+        cost: 'Seasonal Fee',
+        surface: 'Paved coastal promenade & level viewing decks',
+        parking: 'Large flat lot adjacent to pavilion',
+        hours: 'Open daily, dawn to dusk',
+        tags: ['paved', 'parking', 'stepfree', 'benches']
+      },
+      {
+        id: 'deep-cut-gardens',
+        name: 'Deep Cut Gardens',
+        town: 'Middletown, NJ',
+        category: 'Parks & Gardens',
+        cost: 'Free',
+        surface: 'Paved main loops around parterre & greenhouse',
+        parking: 'Accessible spaces near Horticultural Center',
+        hours: 'Open daily, 8 AM–dusk',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'molly-pitcher',
+        name: 'The Dining Room at the Molly Pitcher Inn',
+        town: 'Red Bank, NJ',
+        category: 'Dining',
+        cost: '$$$',
+        surface: 'Level carpeted & tiled interior overlooking river',
+        parking: 'Valet & accessible spaces at main entrance',
+        hours: 'Daily dining; check reservations',
+        tags: ['parking', 'stepfree', 'indoor']
+      },
+      {
+        id: 'nicholas-barrel-roost',
+        name: 'Nicholas Barrel & Roost',
+        town: 'Red Bank, NJ',
+        category: 'Dining',
+        cost: '$$–$$$',
+        surface: 'Single-level dining room with flat entry',
+        parking: 'On-site flat parking lot',
+        hours: 'Tue–Sun (hours vary by day)',
+        tags: ['parking', 'stepfree', 'indoor']
+      },
+      {
+        id: 'twin-lights',
+        name: 'Twin Lights State Historic Site',
+        town: 'Highlands, NJ',
+        category: 'History & Culture',
+        cost: 'Free',
+        surface: 'Flat paved courtyard with panoramic views',
+        parking: 'Close lot directly beside main lawn',
+        hours: 'Grounds open daily; museum seasonal',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'parker-homestead',
+        name: 'Parker Homestead-1665',
+        town: 'Little Silver, NJ',
+        category: 'History & Culture',
+        cost: 'Free',
+        surface: 'Level grounds with gentle pathways',
+        parking: 'On-site parking beside historic barn',
+        hours: 'Check seasonal weekend open house hours',
+        tags: ['parking', 'benches', 'free']
+      },
+      {
+        id: 'silverball-arcade',
+        name: 'Silverball Retro Arcade',
+        town: 'Asbury Park, NJ',
+        category: 'Indoor & Winter',
+        cost: 'Pass Fee',
+        surface: 'Flat ramped boardwalk & single-level indoor layout',
+        parking: 'Boardwalk street & garage parking',
+        hours: 'Mon–Thu 11 AM–9 PM, Fri 11 AM–12 AM, Sat 10 AM–12 AM, Sun 10 AM–9 PM',
+        tags: ['paved', 'stepfree', 'indoor']
+      },
+      {
+        id: 'jenkinsons-aquarium',
+        name: "Jenkinson's Aquarium",
+        town: 'Point Pleasant Beach, NJ',
+        category: 'Indoor & Winter',
+        cost: 'Admission Fee',
+        surface: 'Compact, weather-proof indoor footprint',
+        parking: 'Close beachfront lots in off-season',
+        hours: 'Open daily 10 AM–5 PM',
+        tags: ['paved', 'parking', 'stepfree', 'indoor']
+      },
+      {
+        id: 'count-basie',
+        name: 'Count Basie Center for the Arts',
+        town: 'Red Bank, NJ',
+        category: 'Indoor & Winter',
+        cost: 'Ticketed',
+        surface: 'Landmark 1926 theater with seated indoor outings',
+        parking: 'Accessible drop-off & nearby garages',
+        hours: 'Box office: Wed–Fri 12–6 PM, Sat–Sun 11:30 AM–6:30 PM',
+        tags: ['stepfree', 'benches', 'indoor']
+      },
+      {
+        id: 'mcl-eastern-branch',
+        name: 'Monmouth County Library – Eastern Branch',
+        town: 'Shrewsbury, NJ',
+        category: 'Indoor & Winter',
+        cost: 'Free',
+        surface: 'Modern single-level building with flat aisles',
+        parking: 'Close accessible parking at front door',
+        hours: 'Mon–Thu 9 AM–9 PM, Fri–Sat 9 AM–5 PM, Sun 1–5 PM',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'indoor', 'free']
+      },
+      {
+        id: 'mcl-headquarters',
+        name: 'Monmouth County Library – Headquarters',
+        town: 'Manalapan, NJ',
+        category: 'Indoor & Winter',
+        cost: 'Free',
+        surface: 'Wide flat interior aisles & reading areas',
+        parking: 'Large flat lot adjacent to entrance',
+        hours: 'Mon–Thu 9 AM–9 PM, Fri–Sat 9 AM–5 PM, Sun 1–5 PM',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'indoor', 'free']
+      },
+      {
+        id: 'holmdel-park',
+        name: 'Holmdel Park',
+        town: 'Holmdel, NJ',
+        category: 'Parks & Gardens',
+        cost: 'Free',
+        surface: 'Paved perimeter paths around pond & lawns',
+        parking: 'Multiple flat lots near shelters',
+        hours: 'Open daily, dawn to dusk',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'thompson-park',
+        name: 'Thompson Park',
+        town: 'Lincroft, NJ',
+        category: 'Parks & Gardens',
+        cost: 'Free',
+        surface: 'Smooth paved multi-use trail & lake views',
+        parking: 'Accessible parking at Visitor Center',
+        hours: 'Open daily, dawn to dusk',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'asbury-boardwalk',
+        name: 'Asbury Park Boardwalk',
+        town: 'Asbury Park, NJ',
+        category: 'Waterfront',
+        cost: 'Free',
+        surface: 'Wide, flat planks with ramped access points',
+        parking: 'Metered street & nearby lots',
+        hours: 'Open daily year-round',
+        tags: ['paved', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'manasquan-reservoir',
+        name: 'Manasquan Reservoir Visitor Center',
+        town: 'Howell, NJ',
+        category: 'Parks & Gardens',
+        cost: 'Free',
+        surface: 'Level observation deck & smooth packed perimeter trail',
+        parking: 'Close flat parking at Visitor Center',
+        hours: 'Open daily, dawn to dusk',
+        tags: ['parking', 'stepfree', 'benches', 'indoor', 'free']
+      },
+      {
+        id: 'monmouth-museum',
+        name: 'The Monmouth Museum',
+        town: 'Lincroft, NJ',
+        category: 'History & Culture',
+        cost: 'Admission Fee',
+        surface: 'Single-level gallery spaces with wide clearances',
+        parking: 'Dedicated close museum parking',
+        hours: 'Tue–Sun (check current exhibitions)',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'indoor']
+      },
+      {
+        id: 'allaires-village',
+        name: 'Historic Village at Allaire',
+        town: 'Wall Township, NJ',
+        category: 'History & Culture',
+        cost: 'Free (Parking Fee Seasonal)',
+        surface: 'Level main village lane & picnic areas',
+        parking: 'Large flat main lot near entry',
+        hours: 'Park open daily; village buildings seasonal',
+        tags: ['parking', 'benches', 'free']
+      },
+      {
+        id: 'pier-village',
+        name: 'Pier Village Promenade',
+        town: 'Long Branch, NJ',
+        category: 'Waterfront',
+        cost: 'Free',
+        surface: 'Smooth brick & concrete oceanfront walkway',
+        parking: 'Garages & street spots with curb cuts',
+        hours: 'Open daily year-round',
+        tags: ['paved', 'parking', 'stepfree', 'benches', 'free']
+      },
+      {
+        id: 'turning-point-lb',
+        name: 'The Turning Point (Long Branch)',
+        town: 'Long Branch, NJ',
+        category: 'Dining',
+        cost: '$$',
+        surface: 'Flat coastal café with step-free entry',
+        parking: 'Adjacent Pier Village parking',
+        hours: 'Daily breakfast & lunch, 7:30 AM–3 PM',
+        tags: ['paved', 'parking', 'stepfree', 'indoor']
+      }
+    ];
+
+    const TAG_LABELS = {
+      paved: 'Paved / Smooth',
+      parking: 'Close Parking',
+      stepfree: 'Step-Free',
+      benches: 'Frequent Benches',
+      indoor: 'Indoor / Weather-Proof',
+      free: 'Free Admission'
+    };
+
+    const STORAGE_KEY = 'accessible_places_v0_state';
+    const state = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{"saved":[],"visited":[]}');
+    let activeCategory = 'All';
+    const activeMobility = new Set();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = PLACES.filter(p => {
+        if (activeCategory !== 'All' && p.category !== activeCategory) return false;
+        for (const m of activeMobility) {
+          if (!p.tags.includes(m)) return false;
+        }
+        if (q) {
+          const hay = `${p.name} ${p.town} ${p.category} ${p.surface} ${p.parking} ${p.hours}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('statsPill').textContent = `${filtered.length} of ${PLACES.length} places`;
+      const grid = document.getElementById('placesGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="empty-state">No places match the current filters. Try clearing a mobility tag or search term.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const isSaved = state.saved.includes(p.id);
+        const isVisited = state.visited.includes(p.id);
+        return `
+          <article class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-category">${p.category}</div>
+                <h2 class="card-title">${p.name}</h2>
+                <div class="card-town">${p.town}</div>
+              </div>
+              <span class="cost-tag">${p.cost}</span>
+            </div>
+            <div class="card-meta">
+              <div class="meta-row"><strong>Surface:</strong> ${p.surface}</div>
+              <div class="meta-row"><strong>Parking:</strong> ${p.parking}</div>
+              <div class="meta-row"><strong>Hours:</strong> ${p.hours}</div>
+            </div>
+            <div class="tag-list">
+              ${p.tags.map(t => `<span class="tag">${TAG_LABELS[t] || t}</span>`).join('')}
+            </div>
+            <div class="card-actions">
+              <button class="btn ${isSaved ? 'saved' : ''}" data-action="save" data-id="${p.id}">
+                ${isSaved ? 'Saved to List' : 'Save'}
+              </button>
+              <button class="btn ${isVisited ? 'visited' : ''}" data-action="visit" data-id="${p.id}">
+                ${isVisited ? 'Visited' : 'Mark Visited'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', render);
+
+    document.getElementById('categoryFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      document.querySelectorAll('#categoryFilters .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    });
+
+    document.getElementById('mobilityFilters').addEventListener('click', e => {
+      const btn = e.target.closest('.chip');
+      if (!btn) return;
+      const key = btn.dataset.mob;
+      if (activeMobility.has(key)) {
+        activeMobility.delete(key);
+        btn.classList.remove('active');
+      } else {
+        activeMobility.add(key);
+        btn.classList.add('active');
+      }
+      render();
+    });
+
+    document.getElementById('placesGrid').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      const list = action === 'save' ? state.saved : state.visited;
+      const idx = list.indexOf(id);
+      if (idx >= 0) list.splice(idx, 1);
+      else list.push(id);
+      saveState();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
